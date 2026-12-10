@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>复习资料检索系统</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --page-bg: #f5f7fb;
+      --card-bg: #ffffff;
+      --border: #e5eaf2;
+      --text: #1f2937;
+      --muted: #8a93a3;
+      --chip-blue: #eff5ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page-bg);
+      color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .site-header {
+      height: 48px;
+      background: #fff;
+      border-bottom: 1px solid #e8edf5;
+    }
+
+    .nav {
+      max-width: 1080px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav-link {
+      color: #6b7280;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .nav-link:hover { color: var(--primary); }
+
+    .hero {
+      background: linear-gradient(120deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
+      padding: 64px 24px 72px;
+    }
+
+    .hero-inner {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      color: #fff;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .hero p {
+      margin: 0 0 20px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-tag {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 12px;
+    }
+
+    main {
+      max-width: 828px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      margin: 0 0 24px;
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .field {
+      height: 42px;
+      border: 1px solid #dbe3ef;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .field::placeholder { color: #a5adbb; }
+
+    #searchInput {
+      flex: 1;
+      min-width: 0;
+      padding: 0 14px;
+    }
+
+    .btn-primary {
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0 18px;
+      transition: background 0.18s, transform 0.12s;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 20px;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border: 1px solid #dbe3ef;
+      border-radius: 999px;
+      background: #fff;
+      color: #4b5563;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-pill:hover { border-color: #b9c9e8; color: var(--primary); }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      min-height: 142px;
+      padding: 17px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-bg);
+      box-shadow: 0 1px 2px rgba(31, 41, 55, 0.03);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .type-badge {
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--chip-blue);
+      color: var(--primary);
+      font-size: 11px;
+    }
+
+    .version {
+      color: #9ca3af;
+      font-size: 12px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .meta {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #f0f5ff;
+      color: #3b6fd4;
+      font-size: 11px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 48px 20px;
+      border: 1px dashed #cfd9e8;
+      border-radius: 10px;
+      background: #fff;
+      color: #8a93a3;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .upload-panel {
+      margin-top: 28px;
+      padding: 20px;
+      border: 1px solid #dbe6fb;
+      border-radius: 12px;
+      background: #eaf1ff;
+    }
+
+    .upload-panel h2 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid .field { width: 100%; padding: 0 13px; }
+    .form-grid .full { grid-column: 1 / -1; }
+
+    .upload-panel .btn-primary {
+      margin-top: 14px;
+      padding: 10px 20px;
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      color: #6b7280;
+      font-size: 11px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 10;
+      padding: 10px 18px;
+      border-radius: 8px;
+      background: rgba(31, 41, 55, 0.92);
+      color: #fff;
+      font-size: 12px;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 720px) {
+      .hero { padding: 48px 20px 56px; }
+      .hero h1 { font-size: 25px; }
+      main { padding: 28px 20px 56px; }
+      .card-grid,
+      .form-grid { grid-template-columns: 1fr; }
+      .search-row { flex-direction: column; }
+      .search-row .btn-primary { height: 42px; }
+      .form-grid .full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav">
+      <div class="brand">复习资料检索系统</div>
+      <a class="nav-link" href="#library">资料检索</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>复习资料检索系统</h1>
+      <p>通过标签分类、关键词检索、版本管理，统一整理校园复习资料的系统。</p>
+      <div class="hero-tags">
+        <span class="hero-tag">标签分类</span>
+        <span class="hero-tag">关键词检索</span>
+        <span class="hero-tag">版本管理</span>
+      </div>
+    </div>
+  </section>
+
+  <main id="library">
+    <h2 class="section-title">复习资料库</h2>
+    <p class="section-subtitle">按关键词搜索、标签筛选，查看资料版本历史。</p>
+
+    <div class="search-row">
+      <input id="searchInput" class="field" type="search" placeholder="按标题、科目、章节或关键词搜索…" aria-label="搜索资料">
+      <button id="searchBtn" class="btn-primary" type="button">搜索</button>
+    </div>
+
+    <div id="filterRow" class="filter-row" aria-label="标签筛选"></div>
+    <div id="cardGrid" class="card-grid"></div>
+
+    <section class="upload-panel">
+      <h2>上传新资料</h2>
+      <form id="uploadForm">
+        <div class="form-grid">
+          <input id="titleInput" class="field" type="text" placeholder="文件标题，如 数据结构 第三章 笔记" required>
+          <select id="typeInput" class="field" aria-label="资料类型">
+            <option>课件</option>
+            <option>笔记</option>
+            <option>真题</option>
+            <option>实验</option>
+            <option>复习提纲</option>
+          </select>
+          <input id="subjectInput" class="field" type="text" placeholder="科目，如 计算机科学" required>
+          <input id="tagsInput" class="field" type="text" placeholder="标签，用逗号分隔，如 第三章,二叉树" required>
+          <input id="noteInput" class="field full" type="text" placeholder="版本更新备注，如 修正第三章例题">
+        </div>
+        <button class="btn-primary" type="submit">加入资料库</button>
+        <p class="hint">同名文件将自动记录为新版本。</p>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const materials = [
+      {
+        title: "高等数学 期末试卷",
+        type: "真题",
+        version: "v2.0",
+        subject: "数学",
+        chapter: "期末",
+        date: "2026-12-05",
+        tags: ["数学", "期末", "真题"]
+      },
+      {
+        title: "大学英语 Unit 3 课件",
+        type: "课件",
+        version: "v1.1",
+        subject: "英语",
+        chapter: "Unit 3",
+        date: "2026-11-28",
+        tags: ["英语", "课件", "第三单元"]
+      },
+      {
+        title: "数据结构 二叉树 笔记",
+        type: "笔记",
+        version: "v1.0",
+        subject: "计算机科学",
+        chapter: "第三章",
+        date: "2026-12-01",
+        tags: ["计算机", "笔记", "二叉树"]
+      },
+      {
+        title: "电路分析 期末复习提纲",
+        type: "笔记",
+        version: "v1.2",
+        subject: "电气工程",
+        chapter: "期末",
+        date: "2026-11-30",
+        tags: ["电路", "期末", "复习提纲"]
+      },
+      {
+        title: "Python 编程 实验报告",
+        type: "笔记",
+        version: "v1.0",
+        subject: "计算机科学",
+        chapter: "实验",
+        date: "2026-11-25",
+        tags: ["计算机", "Python", "实验"]
+      }
+    ];
+
+    const initialFilters = ["数学", "期末", "真题", "英语", "课件", "第三单元", "计算机", "二叉树", "电路", "Python", "实验"];
+    let activeFilter = "全部";
+    let keyword = "";
+
+    const cardGrid = document.getElementById("cardGrid");
+    const filterRow = document.getElementById("filterRow");
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const uploadForm = document.getElementById("uploadForm");
+    const toast = document.getElementById("toast");
+    let toastTimer = null;
+
+    function allTags() {
+      const tags = new Set(initialFilters);
+      materials.forEach(item => item.tags.forEach(tag => tags.add(tag)));
+      return Array.from(tags);
+    }
+
+    function renderFilters() {
+      const values = ["全部", ...allTags()];
+      filterRow.innerHTML = "";
+      values.forEach(value => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "filter-pill" + (value === activeFilter ? " active" : "");
+        button.textContent = value;
+        button.addEventListener("click", () => {
+          activeFilter = value;
+          renderFilters();
+          renderCards();
+        });
+        filterRow.appendChild(button);
+      });
+    }
+
+    function renderCards() {
+      const normalizedKeyword = keyword.trim().toLowerCase();
+      const visible = materials.filter(item => {
+        const matchesTag = activeFilter === "全部" || item.tags.includes(activeFilter);
+        const searchable = [item.title, item.subject, item.chapter, item.type, ...item.tags].join(" ").toLowerCase();
+        const matchesKeyword = !normalizedKeyword || searchable.includes(normalizedKeyword);
+        return matchesTag && matchesKeyword;
+      });
+
+      cardGrid.innerHTML = "";
+      if (visible.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "没有找到匹配的资料，试试更换关键词或标签。";
+        cardGrid.appendChild(empty);
+        return;
+      }
+
+      visible.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="type-badge"></span>
+            <span class="version"></span>
+          </div>
+          <h3></h3>
+          <p class="meta"></p>
+          <div class="tag-list"></div>
+        `;
+        card.querySelector(".type-badge").textContent = item.type;
+        card.querySelector(".version").textContent = item.version;
+        card.querySelector("h3").textContent = item.title;
+        card.querySelector(".meta").textContent = `${item.subject} · ${item.chapter} · 更新于 ${item.date}`;
+        const tagList = card.querySelector(".tag-list");
+        item.tags.forEach(tag => {
+          const span = document.createElement("span");
+          span.className = "tag";
+          span.textContent = tag;
+          tagList.appendChild(span);
+        });
+        cardGrid.appendChild(card);
+      });
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function nextVersion(current) {
+      const number = parseFloat(String(current).replace(/^v/i, "")) || 0;
+      return "v" + (Math.round((number + 0.1) * 10) / 10).toFixed(1);
+    }
+
+    function runSearch() {
+      keyword = searchInput.value;
+      renderCards();
+    }
+
+    searchBtn.addEventListener("click", runSearch);
+    searchInput.addEventListener("input", runSearch);
+    searchInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        runSearch();
+      }
+    });
+
+    uploadForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const title = document.getElementById("titleInput").value.trim();
+      const type = document.getElementById("typeInput").value;
+      const subject = document.getElementById("subjectInput").value.trim();
+      const tags = document.getElementById("tagsInput").value
+        .split(/[,，]/)
+        .map(tag => tag.trim())
+        .filter(Boolean);
+      const note = document.getElementById("noteInput").value.trim();
+      const today = new Date().toISOString().slice(0, 10);
+
+      const existing = materials.find(item => item.title === title);
+      if (existing) {
+        existing.version = nextVersion(existing.version);
+        existing.type = type;
+        existing.subject = subject;
+        existing.date = today;
+        existing.tags = Array.from(new Set([...existing.tags, ...tags]));
+        if (note) existing.chapter = note;
+        showToast(`已为《${title}》记录新版本 ${existing.version}`);
+      } else {
+        materials.unshift({
+          title,
+          type,
+          version: "v1.0",
+          subject,
+          chapter: note || "新上传",
+          date: today,
+          tags: tags.length ? tags : [type]
+        });
+        showToast(`《${title}》已加入资料库`);
+      }
+
+      uploadForm.reset();
+      keyword = "";
+      searchInput.value = "";
+      activeFilter = "全部";
+      renderFilters();
+      renderCards();
+    });
+
+    renderFilters();
+    renderCards();
+  </script>
+</body>
+</html>
